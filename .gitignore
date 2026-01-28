@@ -170,3 +170,9 @@ sphinx_*/
 
 # Rust analyzer configuration
 /rust-project.json
+
+# qemu debug linux kernel
+rootfs_ubuntu2404_x86_64/
+tmpfs/
+rootfs_ubuntu2404_x86_64.ext4
+rootfs_ubuntu2404_x86_64.tar.xz
