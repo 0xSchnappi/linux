@@ -15,7 +15,7 @@ rootfs_image=$PWD/rootfs_ubuntu2404_x86_64.ext4
 rootfs_size=4096
 SMP="-smp 4"
 
-QEMU=qemu-system-x86_64
+QEMU=/Volumes/AaBbCcDd/release/qemu-10.2.0/build/qemu-system-x86_64-unsigned
 
 rootfs_arg="root=/dev/vda rootfstype=ext4 rw"
 kernel_arg="noinitrd nokaslr"
@@ -140,14 +140,20 @@ build_rootfs(){
 }
 
 run_qemu_ubuntu2404_x86_64(){
-		cmd="$QEMU -m 1024 -cpu max,sve=on,sve256=on -M virt,gic-version=3,its=on,iommu=smmuv3\
-			-nographic $SMP -kernel arch/x86/boot/bzImage \
-			-append \"$kernel_arg $debug_arg $rootfs_arg $crash_arg $dyn_arg\"\
-			-drive if=none,file=$rootfs_image,id=hd0\
-			-device virtio-blk-device,drive=hd0\
-			--fsdev local,id=kmod_dev,path=./kmodules,security_model=none\
-			-device virtio-9p-pci,fsdev=kmod_dev,mount_tag=kmod_mount\
-			$DBG"
+		# cmd="$QEMU -m 1024 -cpu max,sve=on,sve256=on -M virt,gic-version=3,its=on,iommu=smmuv3\
+		# 	-nographic $SMP -kernel arch/x86/boot/bzImage \
+		# 	-append \"$kernel_arg $debug_arg $rootfs_arg $crash_arg $dyn_arg\"\
+		# 	-drive if=none,file=$rootfs_image,id=hd0\
+		# 	-device virtio-blk-device,drive=hd0\
+		# 	--fsdev local,id=kmod_dev,path=./kmodules,security_model=none\
+		# 	-device virtio-9p-pci,fsdev=kmod_dev,mount_tag=kmod_mount\
+		# 	$DBG"
+		cmd="$QEMU -M pc -cpu qemu64 -m 1G -smp 2 \
+			-kernel arch/x86_64/boot/bzImage \
+			-append \"root=/dev/vda rw console=ttyS0\" \
+			-drive if=none,file=rootfs_ubuntu2404_x86_64.ext4,id=hd0,format=raw \
+			-device virtio-blk-pci,drive=hd0 \
+			-nographic"
 		echo "running:"
 		echo $cmd
 		eval $cmd
